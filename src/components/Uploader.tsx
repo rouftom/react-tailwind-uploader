@@ -441,7 +441,7 @@ export function Uploader<Result = unknown>({
         onPaste={onPaste}
         data-dragging={dragging ? 'true' : undefined}
         className={cn(
-          'flex flex-col items-center justify-center gap-2 border-2 border-dashed px-4 py-8 text-center',
+          'flex flex-col items-center justify-center gap-2 border px-4 py-8 text-center',
           'rounded-[var(--rt-radius-md,0.5rem)] border-[var(--rt-color-border,#e2e8f0)]',
           'bg-[var(--rt-color-surface,#ffffff)] transition-colors',
           dragging &&
