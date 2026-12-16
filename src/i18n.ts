@@ -38,11 +38,14 @@ export function createUploaderTranslator(
  * jamais écrasées ; le deuxième évite de dupliquer vingt clés dans chaque
  * application.
  */
-export function useUploaderTranslator(locale?: string): Translator {
+export function useUploaderTranslator(
+  locale?: string,
+  overrides?: MessageOverrides
+): Translator {
   const provided = useContext(TranslatorContext)
 
   return useMemo(() => {
-    const fallback = createUploaderTranslator(locale)
+    const fallback = createUploaderTranslator(locale, overrides)
 
     if (!provided) return fallback
 
@@ -53,5 +56,5 @@ export function useUploaderTranslator(locale?: string): Translator {
       // signal pour descendre d'un niveau.
       return value === key ? fallback(key, values) : value
     }
-  }, [provided, locale])
+  }, [provided, locale, overrides])
 }

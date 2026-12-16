@@ -2,7 +2,7 @@ import { useCallback, useId, useRef, useState } from 'react'
 import type { ClipboardEvent, DragEvent, ReactNode } from 'react'
 
 import { cn } from '@rouftomb/core'
-import type { Translator } from '@rouftomb/core'
+import type { MessageOverrides, Translator } from '@rouftomb/core'
 
 import { formatBytes } from '../format'
 import { useUploaderTranslator } from '../i18n'
@@ -21,6 +21,8 @@ export interface UploaderProps<
   /** Contenu ajouté sous la liste (bouton d'envoi global, mentions…). */
   footer?: ReactNode
   locale?: string
+  /** Surcharges de libellés, fusionnées avec le dictionnaire de la locale. */
+  messages?: MessageOverrides
   disabled?: boolean
   /** Autoriser plusieurs fichiers. Défaut : `true`. */
   multiple?: boolean
@@ -347,6 +349,7 @@ export function Uploader<Result = unknown>({
   description,
   footer,
   locale,
+  messages,
   disabled = false,
   multiple = true,
   name,
@@ -358,7 +361,7 @@ export function Uploader<Result = unknown>({
   dropZoneClassName,
   listClassName
 }: UploaderProps<Result>) {
-  const t = useUploaderTranslator(locale)
+  const t = useUploaderTranslator(locale, messages)
   const reactId = useId()
   const inputId = id ?? reactId
   const inputRef = useRef<HTMLInputElement | null>(null)
