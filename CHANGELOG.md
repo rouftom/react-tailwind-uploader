@@ -1,5 +1,17 @@
 # @rouftomb/uploader
 
+## 0.2.0
+
+### Minor Changes
+
+- `Uploader` accepte une prop `messages`, fusionnée avec le dictionnaire de la
+  locale, pour remplacer un libellé sans retraduire le reste.
+
+### Patch Changes
+
+- Updated dependencies
+  - @rouftomb/core@0.2.1
+
 ## 0.1.0
 
 ### Minor Changes

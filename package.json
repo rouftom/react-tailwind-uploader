@@ -1,6 +1,6 @@
 {
   "name": "@rouftomb/uploader",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "File upload for React and Tailwind: centralized validation, drop zone (drag, paste), per-file progress and headless API, 8 locales, no dependency",
   "keywords": [
     "react",
