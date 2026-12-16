@@ -71,8 +71,7 @@ export function getExtension(name: string): string {
 
 /**
  * Nettoie une extension déclarée : `.PNG`, `png`, `*.png` et ` .png ` donnent
- * tous `png`. C'était la source des bugs v2 (`allowedExtensions={['.jpg']}`
- * refusait `photo.JPG`, `['png']` refusait `.png`).
+ * tous `png`, ce qui évite les comparaisons sensibles au point ou à la casse.
  */
 export function normalizeExtension(value: string): string {
   return value
