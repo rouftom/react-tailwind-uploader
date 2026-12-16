@@ -32,6 +32,11 @@ export interface UploaderProps<
   renderFile?: (file: UploadFile<Result>, t: Translator) => ReactNode
   /** Masquer le rappel des formats et de la taille. */
   hideHints?: boolean
+  /**
+   * Disposition des pièces jointes : `list` (défaut) en lignes, ou `cards` en
+   * cartes sur une, deux ou trois colonnes selon la largeur.
+   */
+  layout?: 'list' | 'cards'
   className?: string
   dropZoneClassName?: string
   listClassName?: string
@@ -137,6 +142,7 @@ interface FileRowProps<Result> {
   entry: UploadFile<Result>
   t: Translator
   locale?: string
+  layout?: 'list' | 'cards'
   content?: ReactNode
   onRemove: (id: string) => void
   onRetry: (id: string) => void
@@ -147,6 +153,7 @@ function FileRow<Result>({
   entry,
   t,
   locale,
+  layout = 'list',
   content,
   onRemove,
   onRetry,
@@ -154,110 +161,149 @@ function FileRow<Result>({
 }: FileRowProps<Result>) {
   const percent = Math.round(entry.progress * 100)
   const active = entry.status === 'uploading' || entry.status === 'queued'
+  const isCard = layout === 'cards'
 
-  return (
-    <li
-      data-status={entry.status}
-      className="flex items-center gap-3 rounded-[var(--rt-radius-sm,0.25rem)] border border-[var(--rt-color-border,#e2e8f0)] bg-[var(--rt-color-surface,#ffffff)] p-2"
-    >
-      {entry.previewUrl ? (
-        <img
-          src={entry.previewUrl}
-          alt=""
-          className="size-10 shrink-0 rounded-[var(--rt-radius-sm,0.25rem)] object-cover"
-        />
-      ) : (
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--rt-radius-sm,0.25rem)] bg-[var(--rt-color-surface-muted,#f8fafc)] text-[var(--rt-color-foreground-muted,#64748b)]">
-          {active ? <Spinner /> : <FileIcon />}
-        </span>
+  const media = entry.previewUrl ? (
+    <img
+      src={entry.previewUrl}
+      alt=""
+      className={cn(
+        'shrink-0 rounded-[var(--rt-radius-sm,0.25rem)] object-cover',
+        isCard ? 'h-24 w-full' : 'size-10'
+      )}
+    />
+  ) : (
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-[var(--rt-radius-sm,0.25rem)] bg-[var(--rt-color-surface-muted,#f8fafc)] text-[var(--rt-color-foreground-muted,#64748b)]">
+      {active ? <Spinner /> : <FileIcon />}
+    </span>
+  )
+
+  const details = (
+    <div className="min-w-0 flex-1">
+      {content ?? (
+        <>
+          <p
+            className={cn(
+              'text-sm font-medium text-[var(--rt-color-foreground,#0f172a)]',
+              isCard ? 'line-clamp-2 break-words' : 'truncate'
+            )}
+            title={entry.name}
+          >
+            {entry.name}
+          </p>
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--rt-color-foreground-muted,#64748b)]">
+            <span className="tabular-nums">
+              {formatBytes(entry.size, locale)}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{describeStatus(entry.status, t)}</span>
+            {entry.status === 'uploading' ? (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{percent} %</span>
+              </>
+            ) : null}
+          </p>
+        </>
       )}
 
-      <div className="min-w-0 flex-1">
-        {content ?? (
-          <>
-            <p
-              className="truncate text-sm font-medium text-[var(--rt-color-foreground,#0f172a)]"
-              title={entry.name}
-            >
-              {entry.name}
-            </p>
-            <p className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--rt-color-foreground-muted,#64748b)]">
-              <span className="tabular-nums">
-                {formatBytes(entry.size, locale)}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{describeStatus(entry.status, t)}</span>
-              {entry.status === 'uploading' ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{percent} %</span>
-                </>
-              ) : null}
-            </p>
-          </>
-        )}
-
-        {entry.status === 'uploading' ? (
+      {entry.status === 'uploading' ? (
+        <div
+          role="progressbar"
+          aria-label={t('uploadProgress', { name: entry.name })}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          className="mt-1 h-1.5 w-full overflow-hidden rounded-[var(--rt-radius-full,9999px)] bg-[var(--rt-color-border,#e2e8f0)]"
+        >
           <div
-            role="progressbar"
-            aria-label={t('uploadProgress', { name: entry.name })}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            className="mt-1 h-1.5 w-full overflow-hidden rounded-[var(--rt-radius-full,9999px)] bg-[var(--rt-color-border,#e2e8f0)]"
-          >
-            <div
-              className="h-full rounded-[var(--rt-radius-full,9999px)] bg-[var(--rt-color-primary,#2563eb)] transition-[width] duration-150"
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-        ) : null}
+            className="h-full rounded-[var(--rt-radius-full,9999px)] bg-[var(--rt-color-primary,#2563eb)] transition-[width] duration-150"
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+      ) : null}
 
-        {entry.error ? (
-          <p
-            role="alert"
-            className="mt-1 text-xs text-[var(--rt-color-danger,#dc2626)]"
-          >
-            {entry.error}
-          </p>
-        ) : null}
-      </div>
+      {entry.error ? (
+        <p
+          role="alert"
+          className="mt-1 text-xs text-[var(--rt-color-danger,#dc2626)]"
+        >
+          {entry.error}
+        </p>
+      ) : null}
+    </div>
+  )
 
-      <div className="flex shrink-0 items-center gap-1">
-        {entry.status === 'error' || entry.status === 'canceled' ? (
-          <button
-            type="button"
-            onClick={() => onRetry(entry.id)}
-            aria-label={t('retry')}
-            title={t('retry')}
-            className={iconButton}
-          >
-            <RetryIcon />
-          </button>
-        ) : null}
-
-        {active ? (
-          <button
-            type="button"
-            onClick={() => onCancel(entry.id)}
-            aria-label={t('cancelUpload')}
-            title={t('cancelUpload')}
-            className={iconButton}
-          >
-            <CrossIcon />
-          </button>
-        ) : null}
-
+  const actions = (
+    <div
+      className={cn(
+        'flex shrink-0 items-center gap-1',
+        isCard && 'justify-end'
+      )}
+    >
+      {entry.status === 'error' || entry.status === 'canceled' ? (
         <button
           type="button"
-          onClick={() => onRemove(entry.id)}
-          aria-label={t('removeFile', { name: entry.name })}
-          title={t('remove')}
+          onClick={() => onRetry(entry.id)}
+          aria-label={t('retry')}
+          title={t('retry')}
+          className={iconButton}
+        >
+          <RetryIcon />
+        </button>
+      ) : null}
+
+      {active ? (
+        <button
+          type="button"
+          onClick={() => onCancel(entry.id)}
+          aria-label={t('cancelUpload')}
+          title={t('cancelUpload')}
           className={iconButton}
         >
           <CrossIcon />
         </button>
-      </div>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={() => onRemove(entry.id)}
+        aria-label={t('removeFile', { name: entry.name })}
+        title={t('remove')}
+        className={iconButton}
+      >
+        <CrossIcon />
+      </button>
+    </div>
+  )
+
+  return (
+    <li
+      data-status={entry.status}
+      data-layout={layout}
+      className={cn(
+        'border border-[var(--rt-color-border,#e2e8f0)] bg-[var(--rt-color-surface,#ffffff)] p-2',
+        isCard
+          ? 'flex h-full min-w-0 flex-col gap-2 rounded-[var(--rt-radius-md,0.5rem)]'
+          : 'flex items-center gap-3 rounded-[var(--rt-radius-sm,0.25rem)]'
+      )}
+    >
+      {isCard ? (
+        <>
+          {entry.previewUrl ? media : null}
+          <div className="flex min-w-0 flex-1 items-start gap-2">
+            {entry.previewUrl ? null : media}
+            {details}
+          </div>
+          {actions}
+        </>
+      ) : (
+        <>
+          {media}
+          {details}
+          {actions}
+        </>
+      )}
     </li>
   )
 }
@@ -307,6 +353,7 @@ export function Uploader<Result = unknown>({
   id,
   renderFile,
   hideHints = false,
+  layout = 'list',
   className,
   dropZoneClassName,
   listClassName
@@ -546,7 +593,12 @@ export function Uploader<Result = unknown>({
         {files.length > 0 ? (
           <ul
             aria-label={t('upload')}
-            className={cn('flex flex-col gap-1.5', listClassName)}
+            className={cn(
+              layout === 'cards'
+                ? 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3'
+                : 'flex flex-col gap-1.5',
+              listClassName
+            )}
           >
             {files.map(entry => (
               <FileRow
@@ -554,6 +606,7 @@ export function Uploader<Result = unknown>({
                 entry={entry}
                 t={t}
                 locale={locale}
+                layout={layout}
                 content={renderFile?.(entry, t)}
                 onRemove={removeFile}
                 onRetry={retry}

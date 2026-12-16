@@ -155,6 +155,14 @@ Les tokens s'injectent avec `tokensToCssText(createTokens({…}))` (voir
 `className`, `dropZoneClassName`, `listClassName`, et `renderFile` remplace le
 contenu d'une ligne (les boutons retirer/réessayer/annuler restent gérés).
 
+`layout` choisit la disposition des pièces jointes : `list` (défaut, une ligne
+par fichier) ou `cards` (cartes sur une, deux ou trois colonnes selon la
+largeur, aperçu pleine largeur quand une vignette existe).
+
+```tsx
+<Uploader layout="cards" preview />
+```
+
 ## Accessibilité
 
 - la zone de dépôt expose un vrai `<button>` « Parcourir » (le clic sur la zone

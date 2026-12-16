@@ -118,6 +118,36 @@ describe('Uploader', () => {
     expect(screen.getByText('Aucun fichier')).toBeDefined()
   })
 
+  test('range les pièces jointes en cartes sur des colonnes responsives', async () => {
+    const { container } = render(<Uploader locale="fr" layout="cards" />)
+
+    await drop(zoneOf(container), [makeFile('notes.txt')])
+    await settle()
+
+    const list = container.querySelector('ul[aria-label]') as HTMLElement
+
+    expect(list.className).toContain('grid')
+    expect(list.className).toContain('sm:grid-cols-2')
+    expect(list.className).toContain('lg:grid-cols-3')
+    expect(
+      container.querySelector('[data-layout="cards"]')?.textContent
+    ).toContain('notes.txt')
+  })
+
+  test('garde la liste en lignes par défaut', async () => {
+    const { container } = render(<Uploader locale="fr" />)
+
+    await drop(zoneOf(container), [makeFile('notes.txt')])
+    await settle()
+
+    const list = container.querySelector('ul[aria-label]') as HTMLElement
+
+    expect(list.className).toContain('flex-col')
+    expect(
+      container.querySelector('[data-layout="list"]')?.textContent
+    ).toContain('notes.txt')
+  })
+
   test('affiche un refus traduit', async () => {
     const { container } = render(<Uploader maxFileSize={1024} locale="fr" />)
 
