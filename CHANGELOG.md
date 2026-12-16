@@ -1,5 +1,12 @@
 # @rouftomb/uploader
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [b5319c9]
+  - @rouftomb/core@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
