@@ -1,0 +1,28 @@
+# @rouftomb/uploader
+
+## 0.1.0
+
+### Minor Changes
+
+- aef6b5b: Ajoute la prop `layout` : `list` (défaut) garde une ligne par fichier,
+  `cards` range les pièces jointes en cartes sur une, deux ou trois colonnes
+  selon la largeur. Une carte montre l'aperçu pleine largeur quand il existe,
+  sinon une icône compacte, avec la progression et les actions.
+- 4952d61: Première version de l'uploader Tailwind : validation centralisée (`accept`,
+  extensions normalisées, taille, dimensions, plafond, doublons), zone de dépôt
+  (glisser-déposer et collage), progression par fichier avec annulation et
+  reprise via un adaptateur, aperçus, `defaultFiles` resynchronisé, API headless
+  `useFileUpload` et messages en 8 langues.
+
+### Patch Changes
+
+- 71bff10: Remplace la bordure pointillée de la zone de dépôt par une bordure pleine :
+  la cible du glisser-déposer reste lisible, sans le motif « à remplir » des
+  formulaires papier.
+- Updated dependencies [22657e8]
+- Updated dependencies [308732d]
+- Updated dependencies [fa2d4e0]
+- Updated dependencies [4952d61]
+- Updated dependencies [6755e9b]
+- Updated dependencies [deced98]
+  - @rouftomb/core@0.2.0
