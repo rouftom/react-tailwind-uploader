@@ -13,7 +13,7 @@ bun add @rouftomb/uploader
 ```tsx
 import { Uploader } from '@rouftomb/uploader'
 
-;<Uploader
+<Uploader
   title="Pièces jointes"
   description="Images et PDF, 5 MB maximum"
   accept="image/*,.pdf"
