@@ -45,12 +45,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rouftom/djotta-libs-oss.git",
-    "directory": "packages/tailwind/uploader"
+    "url": "git+https://github.com/rouftom/react-tailwind-uploader.git"
   },
-  "homepage": "https://github.com/rouftom/djotta-libs-oss/tree/main/packages/tailwind/uploader#readme",
+  "homepage": "https://github.com/rouftom/react-tailwind-uploader#readme",
   "bugs": {
-    "url": "https://github.com/rouftom/djotta-libs-oss/issues"
+    "url": "https://github.com/rouftom/react-tailwind-uploader/issues"
   },
   "dependencies": {
     "@rouftomb/core": "workspace:^"
